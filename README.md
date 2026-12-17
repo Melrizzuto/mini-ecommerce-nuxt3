@@ -1,75 +1,78 @@
-# 🛍️ Mini E-commerce stile ASOS - Nuxt 3
+# 🛍️ Mini e-commerce · Nuxt 3
 
-Un piccolo e-commerce ispirato allo stile e alla user experience di ASOS, sviluppato per esercitarmi con Nuxt 3, Vue 3 e Pinia.  
-L’app consente di navigare tra prodotti, filtrarli per categoria, visualizzare schede prodotto dettagliate, aggiungere articoli al carrello e simulare login/logout con autenticazione.  
+A small fashion store built with **Nuxt 3**, **Vue 3** and **Pinia**, with a real server layer:
+products come through a validated API proxy, and users register and log in with hashed passwords.
 
-Live Demo → [https://mini-shop-black.vercel.app/](https://mini-shop-black.vercel.app/)  
-Codice → [https://github.com/Melrizzuto/mini-ecommerce-nuxt3](https://github.com/Melrizzuto/mini-ecommerce-nuxt3)
+**Live demo → [mini-shop-black.vercel.app](https://mini-shop-black.vercel.app/)**
 
----
-
-## 🚀 Tecnologie usate
-
-- [Nuxt 3](https://nuxt.com/)
-- [Vue 3](https://vuejs.org/)
-- [Pinia](https://pinia.vuejs.org/) (stato globale)
-- TypeScript
-- Composition API
-- CSS Modules
-- API REST ([Fake Store API](https://fakestoreapi.com/))
-- Vercel (deploy e hosting)
+<p>
+  <img src="https://img.shields.io/badge/Nuxt_3-00DC82?logo=nuxt.js&logoColor=white" alt="Nuxt 3" />
+  <img src="https://img.shields.io/badge/Vue_3-4FC08D?logo=vue.js&logoColor=white" alt="Vue 3" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Pinia-FFD859?logo=vue.js&logoColor=black" alt="Pinia" />
+  <img src="https://img.shields.io/badge/Tailwind_4-06B6D4?logo=tailwindcss&logoColor=white" alt="Tailwind CSS 4" />
+  <img src="https://img.shields.io/badge/Zod-3E67B1?logo=zod&logoColor=white" alt="Zod" />
+  <img src="https://img.shields.io/badge/Vercel-000?logo=vercel&logoColor=white" alt="Vercel" />
+</p>
 
 ---
 
-## ✨ Funzionalità principali
+## What you can do
 
-- 🏠 **Home & Landing Page** responsive
-- 📦 **Lista prodotti** con filtri per categoria  
-- 📝 **Scheda prodotto** con dettagli e immagini  
-- 🛒 **Carrello persistente** (Pinia + localStorage)
-- 🔑 **Login/Logout** con autenticazione via API
-- 🎨 **Dark mode** con ottimizzazione accessibilità
-- ⚡ **Filtri dinamici** con query params
-- 📱 **Responsive design** ottimizzato per mobile e desktop
+- **Browse and filter** the catalogue by category, with the filter kept in the URL (`/products?cat=mens-clothing`), so every view can be shared.
+- **Open a product page** with details and optimized images (`@nuxt/image`, WebP/AVIF, 1x/2x).
+- **Fill a cart** that survives a reload: quantities, remove, clear, live subtotal and total.
+- **Apply a coupon.** Try `NEWYOU20` for 20% off.
+- **Save a wishlist**, also kept across sessions.
+- **Sign up, log in, log out.** Passwords are hashed with bcrypt; the session lives in an `HttpOnly` cookie.
+- **Switch to dark mode**, remembered per device.
 
----
-## 🔌 API utilizzate
+## How it's built
 
-- **Prodotti:** [Fake Store API - Products](https://fakestoreapi.com/products)
-- **Autenticazione:** [Fake Store API - Auth](https://fakestoreapi.com/auth/login)
+```
+pages/            index · products · products/[id] · cart · wishlist · checkout · login · register · about
+components/       Header · Footer · ProductCard · ThemeToggle
+stores/           cart.ts (items, coupon, getters for count/subtotal/discount/total) · wishlist.ts
+plugins/          cartPersist.client.ts: rehydrates the cart and saves it on every change
+composables/      useAuth.ts
+server/api/
+  products/       index.ts (list + category filter) · [id].ts (single product)
+  auth/           register · login · session · logout
+server/types/     Product · Cart · User
+```
 
----
+### The interesting parts
 
-## 🛠 Setup locale
+**A server proxy instead of calling the API from the browser.** The pages never talk to the
+[Fake Store API](https://fakestoreapi.com/) directly. `server/api/products` fetches it, validates the
+query with **Zod**, normalizes categories into slugs (`"men's clothing"` → `mens-clothing`) and returns
+clean errors: `400` for a bad query, `502` when the upstream API is down. The frontend gets one
+stable contract even if the source changes.
+
+**Auth on Nitro, without a third-party service.** `register` hashes the password with **bcryptjs**
+and stores users through Nitro's `useStorage`; `login` compares the hash and sets an `HttpOnly`,
+`SameSite=Lax`, `Secure`-in-production cookie; `session` tells the UI who is logged in.
+
+**State that belongs to the user stays with the user.** Cart and wishlist are Pinia stores with typed
+getters (`count`, `subtotal`, `discountAmount`, `total`), persisted to `localStorage` with versioned
+keys (`cart:v1`, `wishlist:v1`) so the shape can change later without breaking old data.
+
+## Run it locally
 
 ```bash
-# Clona la repo
 git clone https://github.com/Melrizzuto/mini-ecommerce-nuxt3.git
 cd mini-ecommerce-nuxt3
-
-# Installa le dipendenze
-pnpm install
-
-# Avvia il server di sviluppo
-pnpm run dev
-
-Apri il browser su http://localhost:3000
-
-⸻
+npm install
+npm run dev      # http://localhost:3000
 ```
-## ✅ Task completate
-	•	Setup progetto con Nuxt 3 + TypeScript
-	•	Configurazione Pinia e storeToRefs
-	•	Routing protetto e autenticazione
-	•	Integrazione API prodotti e login
-	•	Filtri dinamici con query params
-	•	Dark mode e ottimizzazione UI/UX
-	•	Deploy su Vercel con variabili d’ambiente
 
-⸻
+## What I'd do next
 
-## 📄 Licenza
+- Move users from Nitro storage to a real database and sign the session cookie.
+- Route guard on checkout and a real order summary step.
+- Unit tests for the cart store and the API routes.
 
-Progetto open-source per scopi didattici.
+---
 
-✍️ Creato da Melania
+Made by **[Melania Rizzuto](https://github.com/Melrizzuto)** · [c.lab studio](https://clabstudiomilano.com), Milan.
+Product data from the public [Fake Store API](https://fakestoreapi.com/). Learning project, not a real shop.
