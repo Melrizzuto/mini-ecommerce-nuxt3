@@ -24,7 +24,7 @@ products come through a validated API proxy, and users register and log in with 
 - **Fill a cart** that survives a reload: quantities, remove, clear, live subtotal and total.
 - **Apply a coupon.** Try `NEWYOU20` for 20% off.
 - **Save a wishlist**, also kept across sessions.
-- **Sign up, log in, log out.** Passwords are hashed with bcrypt; the session lives in an `HttpOnly` cookie.
+- **Sign up, log in, log out.** Passwords are hashed with bcrypt; the session lives in an `HttpOnly` cookie, and checkout asks you to log in first.
 - **Switch to dark mode**, remembered per device.
 
 ## How it's built
@@ -35,6 +35,7 @@ components/       Header · Footer · ProductCard · ThemeToggle
 stores/           cart.ts (items, coupon, getters for count/subtotal/discount/total) · wishlist.ts
 plugins/          cartPersist.client.ts: rehydrates the cart and saves it on every change
 composables/      useAuth.ts
+middleware/       auth.global.ts: sends you to /login before checkout
 server/api/
   products/       index.ts (list + category filter) · [id].ts (single product)
   auth/           register · login · session · logout
@@ -69,7 +70,7 @@ npm run dev      # http://localhost:3000
 ## What I'd do next
 
 - Move users from Nitro storage to a real database and sign the session cookie.
-- Route guard on checkout and a real order summary step.
+- A real order summary step on checkout.
 - Unit tests for the cart store and the API routes.
 
 ---
